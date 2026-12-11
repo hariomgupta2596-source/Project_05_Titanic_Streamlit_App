@@ -43,8 +43,47 @@ header[data-testid="stHeader"] {
 
 /* Sidebar */
 section[data-testid="stSidebar"] {
-    background: #0b1728;
+    background: linear-gradient(180deg, #0b1728 0%, #08111f 100%);
     border-right: 1px solid #26374e;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    padding-top: 1.5rem;
+}
+
+/* Top navigation pills */
+a[data-testid="stPageLink-NavLink"] {
+    background: #122238;
+    border: 1px solid #2b405c;
+    border-radius: 10px;
+    padding: 0.45rem 0.9rem;
+    transition: all 0.2s ease;
+}
+
+a[data-testid="stPageLink-NavLink"]:hover {
+    border-color: #e6bd72;
+    background: #182c48;
+}
+
+.brand-header {
+    padding: 0.25rem 0 0.5rem;
+}
+
+.brand-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+    margin: 0;
+}
+
+.brand-sub {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #e6bd72;
+    text-transform: uppercase;
+    margin-top: 2px;
 }
 
 /* Headings */
@@ -237,9 +276,12 @@ except Exception as error:
 
 with st.sidebar:
 
-    st.markdown("## 🚢 TITANIC AI")
-
-    st.caption("MACHINE LEARNING PROJECT")
+    st.markdown("""
+    <div class="brand-header">
+        <div class="brand-title">🚢 TITANIC AI</div>
+        <div class="brand-sub">Survival Intelligence</div>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.divider()
 
@@ -297,7 +339,7 @@ with st.sidebar:
 # PAGE NAVIGATION
 # ----------------------------------
 
-nav_label, predictor_link, performance_link, _ = st.columns([0.9, 1.1, 1.3, 2.7])
+nav_label, predictor_link, performance_link, _ = st.columns([0.9, 1.1, 1.4, 2.6], vertical_alignment="center")
 
 with nav_label:
     st.caption("NAVIGATION")
