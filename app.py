@@ -25,19 +25,14 @@ st.markdown("""
 
 /* Main background */
 .stApp {
-    background: linear-gradient(
-        135deg,
-        #07111f 0%,
-        #101d32 55%,
-        #0a1424 100%
-    );
+    background: radial-gradient(circle at top right, #162944 0%, #0b1628 48%, #07101d 100%);
     color: #f1f5f9;
 }
 
 /* Main content */
 .block-container {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
     max-width: 1250px;
 }
 
@@ -65,27 +60,28 @@ p, label, span {
 /* Hero section */
 .hero {
     background: linear-gradient(
-        120deg,
-        #172b46,
-        #102038
+        125deg,
+        #182d4a 0%,
+        #102038 100%
     );
-    padding: 35px;
-    border-radius: 20px;
-    border: 1px solid #344963;
-    margin-bottom: 25px;
+    padding: 32px;
+    border-radius: 18px;
+    border: 1px solid #354c69;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
 .hero-title {
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 800;
     color: #ffffff;
-    margin-bottom: 10px;
+    margin: 6px 0 10px;
 }
 
 .hero-subtitle {
     font-size: 15px;
     color: #b8c7d9;
-    line-height: 1.7;
+    line-height: 1.65;
 }
 
 /* Small label */
@@ -99,18 +95,19 @@ p, label, span {
 
 /* Cards */
 div[data-testid="stMetric"] {
-    background: #14243a;
-    border: 1px solid #2d4059;
-    border-radius: 15px;
-    padding: 20px;
+    background: linear-gradient(145deg, #152740, #101f34);
+    border: 1px solid #2d425e;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 
 /* Input containers */
 div[data-testid="stForm"] {
     background: #14243a;
     border: 1px solid #2d4059;
-    border-radius: 18px;
-    padding: 24px;
+    border-radius: 16px;
+    padding: 20px;
 }
 
 /* Buttons */
@@ -146,8 +143,20 @@ div[data-testid="stFormSubmitButton"] > button:hover {
     border: 1px solid #52657e;
     border-radius: 18px;
     padding: 28px;
-    margin-top: 20px;
+    margin-top: 16px;
+    margin-bottom: 18px;
     text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.result-card.survived {
+    border-color: #34d399;
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.14);
+}
+
+.result-card.not-survived {
+    border-color: #f87171;
+    box-shadow: 0 10px 28px rgba(248, 113, 113, 0.14);
 }
 
 .result-label {
@@ -280,7 +289,7 @@ with st.sidebar:
 # PAGE NAVIGATION
 # ----------------------------------
 
-nav_label, predictor_link, performance_link = st.columns([0.8, 1, 1])
+nav_label, predictor_link, performance_link, _ = st.columns([0.9, 1.1, 1.3, 2.7])
 
 with nav_label:
     st.caption("NAVIGATION")
@@ -395,16 +404,18 @@ if submitted:
             result = "Passenger Survived"
             emoji = "⚓"
             note = "The model predicts a survival outcome."
+            status_class = "survived"
 
         else:
 
             result = "Passenger Did Not Survive"
             emoji = "🌊"
             note = "The model predicts a non-survival outcome."
+            status_class = "not-survived"
 
         
         st.markdown(
-        f"""<div class="result-card">
+        f"""<div class="result-card {status_class}">
         <div class="result-label">MACHINE LEARNING RESULT</div>
         <div class="result-value">{emoji} {result}</div>
         <div class="result-note">{note}</div>
@@ -415,11 +426,11 @@ if submitted:
 
         st.markdown("### Estimated Survival Probability")
 
-        st.progress(float(probability))
+        prob_col1, prob_col2 = st.columns(2)
+        prob_col1.metric("Survival Probability", f"{probability:.1%}")
+        prob_col2.metric("Non-Survival Probability", f"{1 - probability:.1%}")
 
-        st.markdown(
-            f"**{probability:.1%}** estimated probability of survival"
-        )
+        st.progress(float(probability))
 
         st.caption(
             "This is a model-generated probability, "
@@ -430,7 +441,8 @@ if submitted:
 
             st.dataframe(
                 input_data,
-                use_container_width=True
+                width="stretch",
+                hide_index=True,
             )
 
     except Exception as error:

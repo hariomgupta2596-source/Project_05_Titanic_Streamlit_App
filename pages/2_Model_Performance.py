@@ -1,77 +1,110 @@
-import streamlit as st
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
+import altair as alt
 import joblib
+import pandas as pd
+import streamlit as st
 
 st.set_page_config(
     page_title="Model Performance | Titanic AI",
     page_icon="📊",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 FEATURES = ["pclass", "sex", "age", "fare"]
 
-# Results from the completed Project 04 notebook
+# Results from the completed Project 04 notebook (143 test records)
 BASELINE_ACCURACY = 0.594
 MODEL_ACCURACY = 0.797
 CONFUSION_MATRIX = [[72, 13], [16, 42]]
 
+TN, FP = CONFUSION_MATRIX[0]
+FN, TP = CONFUSION_MATRIX[1]
+TOTAL_TEST = TN + FP + FN + TP
+PRECISION_SURVIVED = TP / (TP + FP)
+RECALL_SURVIVED = TP / (TP + FN)
+
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(135deg, #07111f 0%, #101d32 55%, #0a1424 100%);
+    background: radial-gradient(circle at top right, #162944 0%, #0b1628 48%, #07101d 100%);
     color: #f1f5f9;
 }
 .block-container {
     max-width: 1250px;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
 }
-header[data-testid="stHeader"] { background: transparent; }
-h1, h2, h3 { color: #f8fafc !important; }
-p, label, span { color: #cbd5e1; }
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+section[data-testid="stSidebar"] {
+    background: #0b1728;
+    border-right: 1px solid #26374e;
+}
+h1, h2, h3 {
+    color: #f8fafc !important;
+}
+p, label, span {
+    color: #cbd5e1;
+}
 div[data-testid="stMetric"] {
-    background: #14243a;
-    border: 1px solid #2d4059;
-    border-radius: 15px;
-    padding: 18px;
+    background: linear-gradient(145deg, #152740, #101f34);
+    border: 1px solid #2d425e;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+div[data-testid="stMetricValue"] {
+    color: #f8fafc;
 }
 .performance-card {
-    background: linear-gradient(120deg, #172b46, #102038);
-    border: 1px solid #344963;
+    background: linear-gradient(125deg, #182d4a 0%, #102038 100%);
+    border: 1px solid #354c69;
     border-radius: 18px;
-    padding: 26px;
-    margin-bottom: 22px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 .eyebrow {
     color: #e6bd72;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
 }
 .small-note {
-    color: #aebdd0;
-    font-size: 13px;
+    color: #b8c7d9;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+}
+.section-card {
+    background: #122136;
+    border: 1px solid #2a3f5a;
+    border-radius: 16px;
+    padding: 20px;
+}
+.insight-box {
+    background: rgba(230, 189, 114, 0.08);
+    border: 1px solid rgba(230, 189, 114, 0.35);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+    margin-top: 12px;
+}
+.footer {
+    text-align: center;
+    color: #8292a7;
+    font-size: 12px;
+    padding: 22px 0 6px;
+    border-top: 1px solid #26374e;
+    margin-top: 32px;
 }
 </style>
 """, unsafe_allow_html=True)
-
-
-nav_label, predictor_link, performance_link = st.columns([0.8, 1, 1])
-
-with nav_label:
-    st.caption("NAVIGATION")
-
-with predictor_link:
-    st.page_link("app.py", label="Predictor", icon="🚢")
-
-with performance_link:
-    st.page_link(
-        "pages/2_Model_Performance.py",
-        label="Model Performance",
-        icon="📊"
-    )
 
 
 @st.cache_resource
@@ -79,13 +112,33 @@ def load_model():
     return joblib.load("model.joblib")
 
 
+with st.sidebar:
+    st.markdown("## 🚢 TITANIC AI")
+    st.caption("MODEL PERFORMANCE & INSIGHTS")
+    st.divider()
+    st.markdown("### Evaluation Summary")
+    st.info(
+        "Model: Decision Tree (max_depth=4)\n\n"
+        f"Test Records: {TOTAL_TEST}\n\n"
+        f"Test Accuracy: {MODEL_ACCURACY:.1%}\n\n"
+        f"Baseline Accuracy: {BASELINE_ACCURACY:.1%}"
+    )
+
+nav_label, predictor_link, performance_link, _ = st.columns([0.9, 1.1, 1.3, 2.7])
+with nav_label:
+    st.caption("NAVIGATION")
+with predictor_link:
+    st.page_link("app.py", label="Predictor", icon="🚢")
+with performance_link:
+    st.page_link("pages/2_Model_Performance.py", label="Model Performance", icon="📊")
+
 st.markdown("""
 <div class="performance-card">
   <div class="eyebrow">TITANIC AI • MODEL INSIGHTS</div>
-  <h1>Model Performance</h1>
+  <h1 style="margin: 0 0 8px 0;">Model Performance</h1>
   <p class="small-note">
-    Review the Decision Tree model's test results, classification
-    errors and the features it relied on.
+    Review the Decision Tree classifier's test accuracy, confusion matrix breakdown,
+    and the input features it relied on most.
   </p>
 </div>
 """, unsafe_allow_html=True)
@@ -100,71 +153,123 @@ except Exception as error:
     st.stop()
 
 st.subheader("Performance overview")
-m1, m2, m3 = st.columns(3)
-m1.metric("Test accuracy", f"{MODEL_ACCURACY:.1%}")
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Test accuracy", f"{MODEL_ACCURACY:.1%}", f"+{(MODEL_ACCURACY - BASELINE_ACCURACY)*100:.1f} pp vs baseline")
 m2.metric("Baseline accuracy", f"{BASELINE_ACCURACY:.1%}")
-m3.metric("Above baseline", f"+{(MODEL_ACCURACY - BASELINE_ACCURACY)*100:.1f} pp")
+m3.metric("Survival precision", f"{PRECISION_SURVIVED:.1%}")
+m4.metric("Survival recall", f"{RECALL_SURVIVED:.1%}")
 
 st.caption(
-    "These evaluation figures are from the completed Project 04 test run "
-    "(143 test records). They are reference results, not a live re-evaluation."
+    f"These evaluation figures are from the completed Project 04 test run "
+    f"({TOTAL_TEST} test records). They are reference results, not a live re-evaluation."
 )
 
 st.divider()
 
 st.subheader("Confusion matrix")
 st.write(
-    "Rows show the actual class and columns show the model's predicted class. "
-    "Class 0 means Not Survived; class 1 means Survived."
+    "Rows show the actual outcome and columns show the model's prediction "
+    "(0 = Not Survived, 1 = Survived)."
 )
 
-cm = pd.DataFrame(
-    CONFUSION_MATRIX,
-    index=["Actual: Not Survived", "Actual: Survived"],
-    columns=["Predicted: Not Survived", "Predicted: Survived"]
-)
+cm_records = [
+    {"Actual": "Not Survived (0)", "Predicted": "Not Survived (0)", "Count": TN, "Category": "True Negative", "Share": TN / TOTAL_TEST},
+    {"Actual": "Not Survived (0)", "Predicted": "Survived (1)", "Count": FP, "Category": "False Positive", "Share": FP / TOTAL_TEST},
+    {"Actual": "Survived (1)", "Predicted": "Not Survived (0)", "Count": FN, "Category": "False Negative", "Share": FN / TOTAL_TEST},
+    {"Actual": "Survived (1)", "Predicted": "Survived (1)", "Count": TP, "Category": "True Positive", "Share": TP / TOTAL_TEST},
+]
+cm_df = pd.DataFrame(cm_records)
+cm_df["TextColor"] = cm_df["Count"].apply(lambda v: "#0b1728" if v >= 40 else "#f8fafc")
+cm_df["DisplayLabel"] = cm_df.apply(lambda r: f"{r['Count']} ({r['Share']:.1%})", axis=1)
 
-left, right = st.columns([1.25, 1])
+left, right = st.columns([1.25, 1], gap="large")
 
 with left:
-    fig, ax = plt.subplots(figsize=(7, 5))
-    sns.heatmap(
-        cm,
-        annot=True,
-        fmt="d",
-        cmap="Blues",
-        linewidths=1,
-        linecolor="#d7e0ea",
-        cbar=False,
-        ax=ax
+    base_cm = alt.Chart(cm_df).encode(
+        x=alt.X(
+            "Predicted:N",
+            sort=["Not Survived (0)", "Survived (1)"],
+            title="Predicted class",
+            axis=alt.Axis(labelAngle=0, labelColor="#cbd5e1", titleColor="#f8fafc", labelFontSize=12, titleFontSize=13, titlePadding=10),
+        ),
+        y=alt.Y(
+            "Actual:N",
+            sort=["Not Survived (0)", "Survived (1)"],
+            title="Actual class",
+            axis=alt.Axis(labelColor="#cbd5e1", titleColor="#f8fafc", labelFontSize=12, titleFontSize=13, titlePadding=10),
+        ),
     )
-    ax.set_xlabel("Predicted class")
-    ax.set_ylabel("Actual class")
-    ax.set_title("Titanic Survival — Confusion Matrix")
-    ax.tick_params(colors="white")
-    ax.xaxis.label.set_color("white")
-    ax.yaxis.label.set_color("white")
-    ax.title.set_color("#e6bd72")
-    fig.tight_layout()
-    st.pyplot(fig, use_container_width=True)
-    plt.close(fig)
+
+    heatmap = base_cm.mark_rect(cornerRadius=8, stroke="#0b1728", strokeWidth=4).encode(
+        color=alt.Color(
+            "Count:Q",
+            scale=alt.Scale(range=["#1b3554", "#3b82f6", "#e6bd72"]),
+            legend=None,
+        ),
+        tooltip=[
+            alt.Tooltip("Category:N", title="Outcome"),
+            alt.Tooltip("Actual:N", title="Actual"),
+            alt.Tooltip("Predicted:N", title="Predicted"),
+            alt.Tooltip("Count:Q", title="Passengers"),
+            alt.Tooltip("Share:Q", title="Test Share", format=".1%"),
+        ],
+    )
+
+    count_text = base_cm.mark_text(fontSize=24, fontWeight="bold", dy=-10).encode(
+        text="Count:Q",
+        color=alt.Color("TextColor:N", scale=None),
+    )
+
+    sub_text = base_cm.mark_text(fontSize=12, dy=14).encode(
+        text="Category:N",
+        color=alt.Color("TextColor:N", scale=None),
+    )
+
+    cm_chart = (
+        (heatmap + count_text + sub_text)
+        .properties(
+            title=alt.TitleParams(
+                text="Titanic Survival — Confusion Matrix",
+                color="#e6bd72",
+                fontSize=16,
+                anchor="start",
+                offset=12,
+            ),
+            height=340,
+            background="#122136",
+            padding={"left": 16, "right": 16, "top": 16, "bottom": 12},
+        )
+        .configure_view(strokeWidth=0)
+    )
+    st.altair_chart(cm_chart, width="stretch")
 
 with right:
-    st.markdown("#### How to read it")
-    st.metric("Correctly identified non-survivors", "72")
-    st.metric("Correctly identified survivors", "42")
-    st.metric("Incorrect predictions", "29")
-    st.info(
-        "The model correctly classified 72 passengers who did not survive "
-        "and 42 passengers who survived in this test set."
+    st.markdown("#### Breakdown")
+    r1c1, r1c2 = st.columns(2)
+    r1c1.metric("True Negatives", f"{TN}", "Correct non-survivors")
+    r1c2.metric("True Positives", f"{TP}", "Correct survivors")
+
+    r2c1, r2c2 = st.columns(2)
+    r2c1.metric("False Positives", f"{FP}", "Over-predicted")
+    r2c2.metric("False Negatives", f"{FN}", "Missed survivors")
+
+    st.markdown(
+        f"""
+        <div class="insight-box">
+            <b>{TN + TP} of {TOTAL_TEST}</b> test passengers ({MODEL_ACCURACY:.1%}) were
+            classified correctly, compared with <b>{FP + FN}</b> misclassifications
+            ({FP} false positives and {FN} false negatives).
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 st.divider()
 
 st.subheader("Feature importance")
 st.write(
-    "Feature importance indicates how much each input feature contributed "
-    "to the Decision Tree's splitting decisions. It does not show causation."
+    "Feature importance shows how much each input feature contributed to the "
+    "Decision Tree's splitting decisions. It does not establish causation."
 )
 
 try:
@@ -177,50 +282,98 @@ try:
             "Project 04 features. Check that you copied the correct model.joblib."
         )
     else:
+        feature_labels = {
+            "sex": "Gender (sex)",
+            "pclass": "Passenger Class (pclass)",
+            "age": "Age (age)",
+            "fare": "Ticket Fare (fare)",
+        }
         importance_df = pd.DataFrame({
             "Feature": feature_names,
-            "Importance": importances
-        }).sort_values("Importance", ascending=False)
+            "Label": [feature_labels.get(f, f) for f in feature_names],
+            "Importance": importances,
+        }).sort_values("Importance", ascending=False).reset_index(drop=True)
+        importance_df["Share"] = importance_df["Importance"].map(lambda v: f"{v:.1%}")
 
-        c1, c2 = st.columns([1.2, 1])
+        c1, c2 = st.columns([1.3, 1], gap="large")
 
         with c1:
-            fig, ax = plt.subplots(
-            figsize=(7, 4.5),
-            facecolor="#14243a"
+            bars = alt.Chart(importance_df).mark_bar(
+                cornerRadiusTopRight=6,
+                cornerRadiusBottomRight=6,
+                height=34,
+            ).encode(
+                x=alt.X(
+                    "Importance:Q",
+                    title="Importance score",
+                    scale=alt.Scale(domain=[0, max(0.65, float(importance_df["Importance"].max()) * 1.18)]),
+                    axis=alt.Axis(
+                        labelColor="#cbd5e1",
+                        titleColor="#f8fafc",
+                        gridColor="#26374e",
+                        format=".2f",
+                    ),
+                ),
+                y=alt.Y(
+                    "Label:N",
+                    sort="-x",
+                    title="",
+                    axis=alt.Axis(labelColor="#f1f5f9", labelFontSize=12, labelLimit=180),
+                ),
+                color=alt.Color(
+                    "Importance:Q",
+                    scale=alt.Scale(range=["#5b84b1", "#d5a84f", "#f0cb7c"]),
+                    legend=None,
+                ),
+                tooltip=[
+                    alt.Tooltip("Label:N", title="Feature"),
+                    alt.Tooltip("Importance:Q", title="Importance", format=".3f"),
+                    alt.Tooltip("Share:N", title="Relative Share"),
+                ],
             )
 
-            ax.set_facecolor("#14243a")
-
-            sns.barplot(
-                data=importance_df,
-                x="Importance",
-                y="Feature",
-                color="#d5a84f",
-                ax=ax
+            bar_labels = alt.Chart(importance_df).mark_text(
+                align="left",
+                baseline="middle",
+                dx=8,
+                color="#f8fafc",
+                fontSize=12,
+                fontWeight="bold",
+            ).encode(
+                x="Importance:Q",
+                y=alt.Y("Label:N", sort="-x"),
+                text=alt.Text("Importance:Q", format=".3f"),
             )
 
-            ax.set_title(
-                "Decision Tree Feature Importance",
-                color="#e6bd72"
+            imp_chart = (
+                (bars + bar_labels)
+                .properties(
+                    title=alt.TitleParams(
+                        text="Decision Tree Feature Importance",
+                        color="#e6bd72",
+                        fontSize=16,
+                        anchor="start",
+                        offset=12,
+                    ),
+                    height=300,
+                    background="#122136",
+                    padding={"left": 16, "right": 24, "top": 16, "bottom": 12},
+                )
+                .configure_view(strokeWidth=0)
             )
-
-            ax.set_xlabel("Importance score", color="white")
-            ax.set_ylabel("", color="white")
-            ax.tick_params(colors="white")
-
-            fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
-            plt.close(fig)
+            st.altair_chart(imp_chart, width="stretch")
 
         with c2:
+            display_df = importance_df[["Label", "Importance", "Share"]].rename(
+                columns={"Label": "Feature", "Share": "Contribution"}
+            )
             st.dataframe(
-                importance_df.style.format({"Importance": "{:.3f}"}),
+                display_df.style.format({"Importance": "{:.3f}"}),
                 hide_index=True,
-                use_container_width=True
+                width="stretch",
             )
             st.caption(
-                "Values are calculated from the model.joblib file loaded by this app."
+                "Values are calculated live from the loaded model.joblib file."
             )
 except AttributeError:
     st.warning(
@@ -245,6 +398,8 @@ st.markdown("""
   would provide a more reliable model-selection estimate.
 """)
 
-st.caption(
-    "TITANIC AI • First Machine Learning Classifier • Educational demonstration"
-)
+st.markdown("""
+<div class="footer">
+  <b>TITANIC AI</b> • Model Performance Dashboard • Educational demonstration using historical Titanic data
+</div>
+""", unsafe_allow_html=True)
