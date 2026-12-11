@@ -179,8 +179,6 @@ cm_records = [
     {"Actual": "Survived (1)", "Predicted": "Survived (1)", "Count": TP, "Category": "True Positive", "Share": TP / TOTAL_TEST},
 ]
 cm_df = pd.DataFrame(cm_records)
-cm_df["TextColor"] = cm_df["Count"].apply(lambda v: "#0b1728" if v >= 40 else "#f8fafc")
-cm_df["DisplayLabel"] = cm_df.apply(lambda r: f"{r['Count']} ({r['Share']:.1%})", axis=1)
 
 left, right = st.columns([1.25, 1], gap="large")
 
@@ -203,7 +201,7 @@ with left:
     heatmap = base_cm.mark_rect(cornerRadius=8, stroke="#0b1728", strokeWidth=4).encode(
         color=alt.Color(
             "Count:Q",
-            scale=alt.Scale(range=["#1b3554", "#3b82f6", "#e6bd72"]),
+            scale=alt.Scale(domain=[0, 40, 80], range=["#1b3554", "#3b82f6", "#e6bd72"]),
             legend=None,
         ),
         tooltip=[
@@ -215,14 +213,20 @@ with left:
         ],
     )
 
+    text_color = alt.condition(
+        alt.datum.Count >= 40,
+        alt.value("#0b1728"),
+        alt.value("#f8fafc"),
+    )
+
     count_text = base_cm.mark_text(fontSize=24, fontWeight="bold", dy=-10).encode(
         text="Count:Q",
-        color=alt.Color("TextColor:N", scale=None),
+        color=text_color,
     )
 
     sub_text = base_cm.mark_text(fontSize=12, dy=14).encode(
         text="Category:N",
-        color=alt.Color("TextColor:N", scale=None),
+        color=text_color,
     )
 
     cm_chart = (
@@ -238,6 +242,7 @@ with left:
             height=340,
             background="#122136",
             padding={"left": 16, "right": 16, "top": 16, "bottom": 12},
+            usermeta={"embedOptions": {"renderer": "svg"}},
         )
         .configure_view(strokeWidth=0)
     )
@@ -246,12 +251,12 @@ with left:
 with right:
     st.markdown("#### Breakdown")
     r1c1, r1c2 = st.columns(2)
-    r1c1.metric("True Negatives", f"{TN}", "Correct non-survivors")
-    r1c2.metric("True Positives", f"{TP}", "Correct survivors")
+    r1c1.metric("True Negatives", f"{TN}", "Correct non-survivors", delta_color="off")
+    r1c2.metric("True Positives", f"{TP}", "Correct survivors", delta_color="off")
 
     r2c1, r2c2 = st.columns(2)
-    r2c1.metric("False Positives", f"{FP}", "Over-predicted")
-    r2c2.metric("False Negatives", f"{FN}", "Missed survivors")
+    r2c1.metric("False Positives", f"{FP}", "Over-predicted", delta_color="off")
+    r2c2.metric("False Negatives", f"{FN}", "Missed survivors", delta_color="off")
 
     st.markdown(
         f"""
@@ -358,6 +363,7 @@ try:
                     height=300,
                     background="#122136",
                     padding={"left": 16, "right": 24, "top": 16, "bottom": 12},
+                    usermeta={"embedOptions": {"renderer": "svg"}},
                 )
                 .configure_view(strokeWidth=0)
             )

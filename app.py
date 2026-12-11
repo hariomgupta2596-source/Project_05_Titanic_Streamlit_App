@@ -133,6 +133,14 @@ div[data-testid="stFormSubmitButton"] > button:hover {
     transform: translateY(-2px);
 }
 
+.stButton > button p,
+.stButton > button span,
+div[data-testid="stFormSubmitButton"] > button p,
+div[data-testid="stFormSubmitButton"] > button span {
+    color: #101b2c !important;
+    font-weight: 800;
+}
+
 /* Result card */
 .result-card {
     background: linear-gradient(
